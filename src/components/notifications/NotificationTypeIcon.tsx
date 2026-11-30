@@ -41,6 +41,7 @@ const ICONS: Record<string, LucideIcon> = {
   payment_failed: AlertTriangle,
   prize_not_delivered: AlertTriangle,
   refund_completed: Wallet,
+  payment_refund_due: Wallet,
   payout_completed: Wallet,
   winner_compensated: Wallet,
   payout_ready: Wallet,
