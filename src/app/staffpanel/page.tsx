@@ -1340,6 +1340,11 @@ export default function StaffPanelPage() {
             <div className="space-y-4">
               {auctions.map((auction) => {
                 const st = String(auction.status);
+                // The server refuses a draw while bidding is open, so only offer it once bidding is over.
+                const biddingOver =
+                  st === "closed" ||
+                  (!!auction.closeAt &&
+                    new Date(auction.closeAt).getTime() <= Date.now());
                 const badgeClass =
                   STATUS_BADGE[st] ||
                   "bg-slate-100 text-slate-700 border-slate-200";
@@ -1480,12 +1485,18 @@ export default function StaffPanelPage() {
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() =>
+                            onClick={() => {
+                              if (
+                                !window.confirm(
+                                  `Close bidding on "${auction.title}" now? No more tickets or bids can be placed.`
+                                )
+                              )
+                                return;
                               actionMutation.mutate(async () => {
                                 await closeStaffAuction(auction.id);
                                 toast.success("Auction closed for bidding");
-                              })
-                            }
+                              });
+                            }}
                             disabled={actionMutation.isPending}
                             className="rounded-xl border-slate-200 font-bold"
                           >
@@ -1497,10 +1508,17 @@ export default function StaffPanelPage() {
 
                       {(st === "active" ||
                         st === "postponed" ||
-                        st === "closed") && (
+                        st === "closed") &&
+                        biddingOver && (
                         <Button
                           size="sm"
-                          onClick={() =>
+                          onClick={() => {
+                            if (
+                              !window.confirm(
+                                `Run the draw for "${auction.title}"? The winner is told right away.`
+                              )
+                            )
+                              return;
                             actionMutation.mutate(async () => {
                               const res = await executeStaffAuctionDraw(
                                 auction.id
@@ -1520,8 +1538,8 @@ export default function StaffPanelPage() {
                                     "Draw executed: no unique bid found"
                                 );
                               }
-                            })
-                          }
+                            });
+                          }}
                           disabled={actionMutation.isPending}
                           className="rounded-xl bg-[var(--brand-blue)] font-bold text-white hover:brightness-110"
                         >
@@ -1536,12 +1554,18 @@ export default function StaffPanelPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() =>
+                          onClick={() => {
+                            if (
+                              !window.confirm(
+                                `Cancel "${auction.title}"? This can't be undone.`
+                              )
+                            )
+                              return;
                             actionMutation.mutate(async () => {
                               await cancelStaffAuction(auction.id);
                               toast.success("Auction cancelled");
-                            })
-                          }
+                            });
+                          }}
                           disabled={actionMutation.isPending}
                           className="rounded-xl border-red-200 font-bold text-red-600 hover:bg-red-50"
                         >
