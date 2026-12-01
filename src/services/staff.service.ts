@@ -486,6 +486,8 @@ export interface StaffPaymentRow {
   participationId?: string;
   /** "entry" (ticket checkout) or "winner" (winner paying their bid). */
   purpose?: string;
+  /** Paid but the customer got nothing (ticket after close, second winner payment). */
+  needsRefund?: boolean;
 }
 
 function emptyChart(): StaffChartSeries {
@@ -540,6 +542,7 @@ export async function listStaffPayments(params?: {
   limit?: number;
   status?: string;
   processed?: string;
+  needsRefund?: boolean;
   search?: string;
 }): Promise<{ items: StaffPaymentRow[]; total: number; page: number; limit: number }> {
   const page = params?.page ?? 1;
@@ -550,6 +553,7 @@ export async function listStaffPayments(params?: {
   });
   if (params?.status) qs.set("status", params.status);
   if (params?.processed) qs.set("processed", params.processed);
+  if (params?.needsRefund) qs.set("needsRefund", "true");
   if (params?.search) qs.set("search", params.search);
 
   const res = await apiFetch<

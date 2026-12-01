@@ -41,18 +41,28 @@ export function PaymentsPanel({ actorRole }: { actorRole: string }) {
 
   const [status, setStatus] = useState("");
   const [processed, setProcessed] = useState("");
+  const [needsRefund, setNeedsRefund] = useState(false);
   const [search, setSearch] = useState("");
   const [searchApplied, setSearchApplied] = useState("");
   const [page, setPage] = useState(1);
 
   const query = useQuery({
-    queryKey: ["staff", "payments", status, processed, searchApplied, page],
+    queryKey: [
+      "staff",
+      "payments",
+      status,
+      processed,
+      needsRefund,
+      searchApplied,
+      page,
+    ],
     queryFn: () =>
       listStaffPayments({
         page,
         limit: 20,
         status: status || undefined,
         processed: processed || undefined,
+        needsRefund: needsRefund || undefined,
         search: searchApplied || undefined,
       }),
     refetchInterval: 15_000,
@@ -134,6 +144,20 @@ export function PaymentsPanel({ actorRole }: { actorRole: string }) {
           }`}
         >
           Unprocessed
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setNeedsRefund(!needsRefund);
+            setPage(1);
+          }}
+          className={`rounded-xl px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition ${
+            needsRefund
+              ? "bg-red-600 text-white"
+              : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+          }`}
+        >
+          Needs refund
         </button>
       </div>
 
@@ -229,6 +253,11 @@ export function PaymentsPanel({ actorRole }: { actorRole: string }) {
                         {p.status}
                       </span>
                       <div className="mt-1 flex flex-wrap gap-1">
+                        {p.needsRefund ? (
+                          <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">
+                            needs refund
+                          </span>
+                        ) : null}
                         {!p.processed && p.status === "success" ? (
                           <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
                             unprocessed
